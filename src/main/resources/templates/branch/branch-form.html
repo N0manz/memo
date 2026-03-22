@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Branch')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap" style="max-width:600px">
+
+  <div class="section-label">
+    <span th:if="${isFork}">fork</span>
+    <span th:if="${!isFork}">branch</span>
+    &nbsp;·&nbsp; from note #<span th:text="${note.id}"></span>
+  </div>
+
+  <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+  <!-- Original note preview -->
+  <div class="branch-origin">
+    <div class="branch-origin-label">
+      <span th:if="${isFork}">forking from</span>
+      <span th:if="${!isFork}">branching from</span>
+    </div>
+    <div class="note-card" style="margin:0">
+      <div class="note-content" th:text="${note.content}"></div>
+      <div class="note-meta">
+        <span class="ts">by <b th:text="${note.user.username}"></b>
+          &nbsp;·&nbsp;
+          <span th:text="${#temporals.format(note.createdAt,'dd MMM yyyy · HH:mm')}"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branch form -->
+  <form th:action="@{/notes/{id}/branch(id=${note.id})}" method="post" class="branch-form">
+
+    <div class="field">
+      <label for="branchName">branch name</label>
+      <input id="branchName" name="branchName" type="text"
+             placeholder="e.g. alternative ending, darker tone…"
+             maxlength="128" required/>
+    </div>
+
+    <div class="field">
+      <label for="content">your version</label>
+      <textarea id="content" name="content" rows="8"
+                maxlength="4000" required
+                th:text="${note.content}"></textarea>
+      <span class="field-hint">edit freely — the original is untouched</span>
+    </div>
+
+    <div class="form-actions">
+      <a th:href="@{/notes/{id}/tree(id=${note.id})}" class="btn-ghost">cancel</a>
+      <button type="submit" class="btn-primary">
+        <span th:if="${isFork}">create fork</span>
+        <span th:if="${!isFork}">create branch</span>
+      </button>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>

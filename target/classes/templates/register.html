@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body class="auth-page">
+
+<div class="auth-card">
+  <div class="auth-brand">m<em>e</em>mo</div>
+  <p class="auth-sub">create your account</p>
+
+  <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+  <form th:action="@{/register}" method="post" class="auth-form">
+    <div class="field">
+      <label for="username">username</label>
+      <input id="username" name="username" type="text" autocomplete="username"
+             placeholder="3–32 characters" minlength="3" maxlength="32" required autofocus/>
+    </div>
+    <div class="field">
+      <label for="password">password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password"
+             placeholder="at least 6 characters" minlength="6" maxlength="64" required/>
+    </div>
+    <button type="submit" class="btn-primary">create account</button>
+  </form>
+
+  <p class="auth-switch">already have one? <a th:href="@{/login}">sign in</a></p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: memo_postgres
+    environment:
+      POSTGRES_DB: memo_db
+      POSTGRES_USER: memo_user
+      POSTGRES_PASSWORD: memo_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - memo_pgdata:/var/lib/postgresql/data
+      - ./src/main/resources/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memo_user -d memo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  memo_pgdata:

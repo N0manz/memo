@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compare')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap">
+
+  <div class="section-label">comparing notes</div>
+
+  <!-- Note headers -->
+  <div class="compare-header">
+    <div class="compare-col">
+      <span class="compare-label base">base</span>
+      <span class="compare-id">#<span th:text="${noteA.id}"></span></span>
+      <span class="ts">by <b th:text="${noteA.user.username}"></b>
+        &nbsp;·&nbsp; <span th:text="${#temporals.format(noteA.createdAt,'dd MMM · HH:mm')}"></span>
+      </span>
+    </div>
+    <div class="compare-arrow">→</div>
+    <div class="compare-col">
+      <span class="compare-label head">branch</span>
+      <span class="compare-id">#<span th:text="${noteB.id}"></span></span>
+      <span class="ts">by <b th:text="${noteB.user.username}"></b>
+        &nbsp;·&nbsp; <span th:text="${#temporals.format(noteB.createdAt,'dd MMM · HH:mm')}"></span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Inline diff -->
+  <div class="diff-box">
+    <div class="diff-legend">
+      <span class="diff-added-sample">+ added</span>
+      <span class="diff-removed-sample">− removed</span>
+    </div>
+
+    <div class="diff-content">
+      <th:block th:each="chunk : ${diff}">
+        <span th:if="${chunk.equal}"
+              class="diff-equal"
+              th:text="${chunk.text}"></span>
+        <span th:if="${chunk.added}"
+              class="diff-added"
+              th:text="${chunk.text}"></span>
+        <span th:if="${chunk.removed}"
+              class="diff-removed"
+              th:text="${chunk.text}"></span>
+      </th:block>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="compare-footer">
+    <a th:href="@{/notes/{id}/tree(id=${noteA.id})}" class="btn-ghost">← tree</a>
+    <a th:href="@{/notes/merge(a=${noteA.id},b=${noteB.id})}" class="btn-accent">merge these →</a>
+  </div>
+
+</div>
+</body>
+</html>

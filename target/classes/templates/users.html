@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Active Users')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap">
+  <div class="section-label">
+    active users &nbsp;<span class="count" th:text="${users.size()}"></span>
+  </div>
+
+  <div th:if="${users.isEmpty()}" class="empty-state">
+    <span class="big">nobody here yet</span>
+  </div>
+
+  <div class="user-list">
+    <div th:each="u : ${users}" class="user-card">
+      <div class="user-avatar" th:text="${u.username.substring(0,1).toUpperCase()}"></div>
+      <div class="user-info">
+        <span class="user-name" th:text="${u.username}"></span>
+        <span class="user-joined">joined <span th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}"></span></span>
+      </div>
+      <div class="user-badges">
+        <span th:each="role : ${u.roles}" class="badge"
+              th:text="${role.name.toLowerCase()}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

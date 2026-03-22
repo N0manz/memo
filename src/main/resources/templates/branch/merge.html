@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Merge')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap" style="max-width:860px">
+
+  <div class="section-label">merge notes</div>
+  <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+  <!-- Two-column header -->
+  <div class="merge-cols-header">
+    <div class="merge-col-label">
+      <span class="compare-label base">base</span>
+      note #<span th:text="${noteA.id}"></span>
+      <span class="ts">&nbsp;by <b th:text="${noteA.user.username}"></b></span>
+    </div>
+    <div class="merge-col-label">
+      <span class="compare-label head">branch</span>
+      note #<span th:text="${noteB.id}"></span>
+      <span class="ts">&nbsp;by <b th:text="${noteB.user.username}"></b></span>
+    </div>
+  </div>
+
+  <!-- Paragraph picker -->
+  <div class="merge-picker" id="picker">
+    <div class="merge-col" id="col-a">
+      <div th:each="p,stat : ${paragraphsA}"
+           class="merge-para"
+           th:data-side="a"
+           th:data-text="${p}"
+           th:data-index="${stat.index}"
+           onclick="selectPara(this)">
+        <span th:text="${p}"></span>
+      </div>
+    </div>
+    <div class="merge-col" id="col-b">
+      <div th:each="p,stat : ${paragraphsB}"
+           class="merge-para"
+           th:data-side="b"
+           th:data-text="${p}"
+           th:data-index="${stat.index}"
+           onclick="selectPara(this)">
+        <span th:text="${p}"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="merge-hint">
+    click paragraphs above to add them to your merged note ↓
+  </div>
+
+  <!-- Merged result editor -->
+  <form th:action="@{/notes/merge}" method="post" class="merge-form">
+    <input type="hidden" name="noteAId" th:value="${noteA.id}"/>
+    <input type="hidden" name="noteBId" th:value="${noteB.id}"/>
+
+    <div class="field">
+      <label for="branchName">merged branch name</label>
+      <input id="branchName" name="branchName" type="text"
+             th:placeholder="'merge of #' + ${noteA.id} + ' + #' + ${noteB.id}"
+             maxlength="128"/>
+    </div>
+
+    <div class="field">
+      <label for="mergedContent">merged result <span class="field-hint">(edit freely)</span></label>
+      <textarea id="mergedContent" name="mergedContent" rows="10"
+                placeholder="your merged note will appear here as you pick paragraphs…"
+                required></textarea>
+    </div>
+
+    <div class="form-actions">
+      <a th:href="@{/notes/compare(a=${noteA.id},b=${noteB.id})}" class="btn-ghost">← compare</a>
+      <button type="button" class="btn-ghost" onclick="clearMerge()">clear</button>
+      <button type="submit" class="btn-primary">save merge</button>
+    </div>
+  </form>
+
+</div>
+
+<script>
+  const textarea = document.getElementById('mergedContent');
+
+  function selectPara(el) {
+    const text = el.dataset.text;
+    const current = textarea.value.trim();
+    textarea.value = current ? current + '\n\n' + text : text;
+
+    // Visual feedback
+    el.classList.toggle('para-selected');
+  }
+
+  function clearMerge() {
+    textarea.value = '';
+    document.querySelectorAll('.merge-para').forEach(el => {
+      el.classList.remove('para-selected');
+    });
+  }
+</script>
+</body>
+</html>

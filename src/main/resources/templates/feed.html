@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Notes')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap">
+
+  <!-- Pinned section -->
+  <section th:if="${!pinned.isEmpty()}" class="pinned-section">
+    <div class="section-label">📌 pinned</div>
+    <div class="note-list">
+      <div th:each="note : ${pinned}" class="note-card pinned">
+        <div class="note-content" th:text="${note.content}"></div>
+        <div class="note-meta">
+          <span class="ts" th:text="${#temporals.format(note.createdAt, 'dd MMM · HH:mm')}"></span>
+          <div class="note-actions">
+            <form th:action="@{/notes/{id}/pin(id=${note.id})}" method="post">
+              <button class="btn-icon active" title="Unpin">📌</button>
+            </form>
+            <form th:action="@{/notes/{id}/delete(id=${note.id})}" method="post"
+                  onsubmit="return confirm('Delete this note?')">
+              <button class="btn-icon danger" title="Delete">✕</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Composer -->
+  <div class="composer-wrap">
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <form th:action="@{/notes}" method="post" class="composer" id="composer-form">
+      <textarea name="content" id="note-input"
+                placeholder="write something to yourself…"
+                rows="1" maxlength="2000" required></textarea>
+      <button type="submit" class="send-btn" id="send-btn" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 13V3M3 8l5-5 5 5" stroke="white" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+    <p class="hint">enter to send &nbsp;·&nbsp; shift+enter for new line</p>
+  </div>
+
+  <!-- All notes -->
+  <section class="notes-section">
+    <div class="section-label" th:if="${!notes.isEmpty()}">
+      all notes &nbsp;<span class="count" th:text="${notes.size()}"></span>
+    </div>
+
+    <div th:if="${notes.isEmpty()}" class="empty-state">
+      <span class="big">a space for you</span>
+      <span>send yourself a note, reminder, or stray thought</span>
+    </div>
+
+    <div class="note-list">
+      <div th:each="note : ${notes}"
+           th:class="${pinnedIds.contains(note.id)} ? 'note-card is-pinned' : 'note-card'">
+        <div class="note-content" th:text="${note.content}"></div>
+        <div class="note-meta">
+          <span class="ts" th:text="${#temporals.format(note.createdAt, 'dd MMM · HH:mm')}"></span>
+          <div class="note-actions">
+            <form th:action="@{/notes/{id}/pin(id=${note.id})}" method="post">
+              <button th:class="${pinnedIds.contains(note.id)} ? 'btn-icon active' : 'btn-icon'"
+                      title="Toggle pin">📌</button>
+            </form>
+            <a th:href="@{/notes/{id}/tree(id=${note.id})}" class="btn-icon" title="Branch tree" style="text-decoration:none">⎇</a>
+            <form th:action="@{/notes/{id}/delete(id=${note.id})}" method="post"
+                  onsubmit="return confirm('Delete this note?')">
+              <button class="btn-icon danger" title="Delete">✕</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const input   = document.getElementById('note-input');
+  const sendBtn = document.getElementById('send-btn');
+
+  function autoResize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  }
+
+  input.addEventListener('input', () => {
+    autoResize();
+    sendBtn.disabled = input.value.trim().length === 0;
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!sendBtn.disabled) document.getElementById('composer-form').submit();
+    }
+  });
+</script>
+</body>
+</html>

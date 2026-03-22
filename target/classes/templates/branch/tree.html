@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Branch Tree')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap">
+
+  <div class="section-label">
+    idea tree &nbsp;·&nbsp; root note #<span th:text="${root.note.id}"></span>
+  </div>
+
+  <div class="tree-actions">
+    <a th:href="@{/notes}" class="btn-ghost">← back to notes</a>
+    <a th:href="@{/notes/{id}/branch(id=${noteId})}" class="btn-accent">+ new branch</a>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+  <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+  <!-- Flat tree: one card per node, indented by depth -->
+  <div class="tree-list">
+    <div th:each="fn : ${flatNodes}"
+         class="tree-row"
+         th:style="'padding-left:' + ${fn.indentPx} + 'px'">
+
+      <!-- Connector line for non-root nodes -->
+      <div th:if="${!fn.root}" class="tree-row-connector">
+        <div class="tree-line-v"></div>
+        <div class="tree-line-h"></div>
+      </div>
+
+      <div th:class="${fn.root} ? 'tree-node-card root-card' : 'tree-node-card child-card'">
+
+        <!-- Branch label -->
+        <div class="tree-branch-label"
+             th:classappend="${fn.root} ? '' : ' accent'"
+             th:text="${fn.node.branchName}"></div>
+
+        <!-- Content preview -->
+        <div class="tree-node-content"
+             th:text="${#strings.abbreviate(fn.node.note.content, 120)}"></div>
+
+        <!-- Meta -->
+        <div class="tree-node-meta">
+          <span class="ts">
+            by <b th:text="${fn.node.authorUsername}"></b>
+          </span>
+          <span class="ts"
+                th:text="${#temporals.format(fn.node.note.createdAt, 'dd MMM yyyy · HH:mm')}">
+          </span>
+          <span class="ts">note #<span th:text="${fn.node.note.id}"></span></span>
+        </div>
+
+        <!-- Actions -->
+        <div class="tree-node-actions">
+          <a th:href="@{/notes/{id}/branch(id=${fn.node.note.id})}"
+             class="btn-xs">branch</a>
+
+          <a th:unless="${fn.root}"
+             th:href="@{/notes/{id}/tree(id=${fn.node.note.id})}"
+             class="btn-xs">focus</a>
+
+          <a th:unless="${fn.root}"
+             th:href="@{/notes/compare(a=${root.note.id},b=${fn.node.note.id})}"
+             class="btn-xs compare">compare with root</a>
+
+          <a th:unless="${fn.root}"
+             th:href="@{/notes/merge(a=${root.note.id},b=${fn.node.note.id})}"
+             class="btn-xs merge">merge with root</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state: note has no branches yet -->
+  <div th:if="${flatNodes.size() == 1}" class="empty-state" style="padding-top:24px">
+    <span class="big">no branches yet</span>
+    <span>create the first branch of this idea</span>
+    <a th:href="@{/notes/{id}/branch(id=${noteId})}" class="btn-accent" style="margin-top:12px">
+      + branch this note
+    </a>
+  </div>
+
+</div>
+</body>
+</html>

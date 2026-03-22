@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${title} + ' · memo'">memo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/memo.css}"/>
+</head>
+<body>
+
+<nav th:fragment="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" th:href="@{/notes}">m<em>e</em>mo</a>
+    <div class="nav-links">
+      <a th:href="@{/users}" sec:authorize="isAuthenticated()">users</a>
+      <a th:href="@{/notes}" sec:authorize="hasAnyRole('APP_USER','ADMIN')">notes</a>
+      <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')" class="admin-link">admin</a>
+      <form th:action="@{/logout}" method="post" style="display:inline" sec:authorize="isAuthenticated()">
+        <button type="submit" class="nav-logout">logout</button>
+      </form>
+      <a th:href="@{/login}" sec:authorize="!isAuthenticated()">login</a>
+    </div>
+  </div>
+</nav>
+
+</body>
+</html>

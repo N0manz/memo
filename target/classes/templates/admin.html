@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="page-wrap">
+
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+  <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+  <!-- ── Users ───────────────────────────────────────── -->
+  <div class="admin-section">
+    <div class="section-label">
+      all users &nbsp;<span class="count" th:text="${users.size()}"></span>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>id</th>
+            <th>username</th>
+            <th>roles</th>
+            <th>joined</th>
+            <th>status</th>
+            <th>action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${users}" th:class="${u.banned} ? 'row-banned' : ''">
+            <td class="mono" th:text="${u.id}"></td>
+            <td th:text="${u.username}"></td>
+            <td>
+              <span th:each="role : ${u.roles}" class="badge"
+                    th:text="${role.name.toLowerCase()}"></span>
+            </td>
+            <td class="mono" th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}"></td>
+            <td>
+              <span th:if="${u.banned}"  class="badge badge-danger">banned</span>
+              <span th:if="${!u.banned}" class="badge badge-ok">active</span>
+            </td>
+            <td>
+              <form th:if="${!u.banned}"
+                    th:action="@{/admin/users/{id}/ban(id=${u.id})}" method="post"
+                    onsubmit="return confirm('Ban ' + /*[[${u.username}]]*/ '' + '?')">
+                <button class="btn-sm btn-danger">ban</button>
+              </form>
+              <form th:if="${u.banned}"
+                    th:action="@{/admin/users/{id}/unban(id=${u.id})}" method="post">
+                <button class="btn-sm btn-ok">unban</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Notes ───────────────────────────────────────── -->
+  <div class="admin-section">
+    <div class="section-label">
+      all notes &nbsp;<span class="count" th:text="${notes.size()}"></span>
+    </div>
+
+    <div th:if="${notes.isEmpty()}" class="empty-state">
+      <span class="big">no notes yet</span>
+    </div>
+
+    <div class="note-list">
+      <div th:each="note : ${notes}" class="note-card admin-note">
+        <div class="admin-note-author">
+          <span th:text="${note.user.username}"></span>
+        </div>
+        <div class="note-content" th:text="${note.content}"></div>
+        <div class="note-meta">
+          <span class="ts" th:text="${#temporals.format(note.createdAt, 'dd MMM yyyy · HH:mm')}"></span>
+          <div class="note-actions">
+            <form th:action="@{/admin/notes/{id}/delete(id=${note.id})}" method="post"
+                  onsubmit="return confirm('Delete this note?')">
+              <button class="btn-icon danger" title="Delete">✕</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
